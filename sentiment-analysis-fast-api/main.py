@@ -48,5 +48,6 @@ def predict(request: TextRequest):
 
     return {
         "input_text": request.text,
-        "sentiment": prediction
+        "sentiment": prediction,
+        "confidence": round(max(model.predict_proba(vectorized)[0]) * 100, 2)
     }

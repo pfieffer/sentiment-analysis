@@ -4,7 +4,10 @@ import { useState } from "react";
 
 export default function Home() {
   const [text, setText] = useState("");
-  const [result, setResult] = useState<string | null>(null);
+  const [result, setResult] = useState<{
+    sentiment: string;
+    confidence: number;
+  } | null>(null);
   const [loading, setLoading] = useState(false);
 
   const analyzeSentiment = async () => {
@@ -23,7 +26,11 @@ export default function Home() {
       });
 
       const data = await res.json();
-      setResult(data.sentiment);
+
+      setResult({
+        sentiment: data.sentiment,
+        confidence: data.confidence,
+      });
     } catch (err) {
       console.error(err);
       setResult("Error connecting to API");
@@ -33,9 +40,9 @@ export default function Home() {
   };
 
   const getColor = () => {
-    if (result === "positive") return "text-green-600";
-    if (result === "negative") return "text-red-600";
-    if (result === "neutral") return "text-yellow-600";
+    if (result?.sentiment === "positive") return "text-green-600";
+    if (result?.sentiment === "negative") return "text-red-600";
+    if (result?.sentiment === "neutral") return "text-yellow-600";
     return "";
   };
 
@@ -60,9 +67,12 @@ export default function Home() {
       </button>
 
       {result && (
-        <p className={`mt-6 text-xl font-semibold ${getColor()}`}>
-          Sentiment: {result}
-        </p>
+        <div className={`mt-6 text-xl font-semibold ${getColor()}`}>
+          <p>Sentiment: {result.sentiment}</p>
+          <p className="text-sm font-normal text-gray-600">
+            Confidence: {result.confidence.toFixed(2)}%
+          </p>
+        </div>
       )}
     </main>
   );
